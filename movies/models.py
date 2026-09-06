@@ -18,3 +18,14 @@ class Review(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE)
     def __str__(self):
         return str(self.id) + ' - ' + self.movie.name
+
+class Report(models.Model):
+    id = models.AutoField(primary_key=True)
+    review = models.ForeignKey(Review, on_delete=models.CASCADE, related_name='reports')
+    reported_user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='reported_reviews')
+    reported_by = models.ForeignKey(User, on_delete=models.CASCADE, related_name='submitted_reports')
+    reason = models.CharField(max_length=255)
+    date = models.DateTimeField(auto_now_add=True)
+    def __str__(self):
+        return str(self.id) + ' - ' + str(self.review)
+
