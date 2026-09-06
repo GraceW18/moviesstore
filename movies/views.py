@@ -1,6 +1,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from .models import Movie, Review, Report
 from django.contrib.auth.decorators import login_required
+from django.db import IntegrityError
 
 def index(request):
     search_term = request.GET.get('search')
@@ -61,4 +62,19 @@ def delete_review(request, id, review_id):
 
 @login_required
 def create_report(request, id, review_id):
-    
+    review = get_object_or_404(Review, id=review_id)
+    if request.method == 'POST' and request.POST['reason'] != '':
+        report = Report()
+        report.review = review
+        report.reported_user = review.user
+        report.reported_by = request.user
+        report.reason = request.POST['reason']
+        try:
+            report.save()
+            return redirect('movies.show', id=id)
+            # user's report was submitted and saved, will be reviewed on admin end
+        except IntegrityError:
+            return redirect('movies.show', id=id)
+            # the user's report was already submitted for this review, cannot spam more
+    else:
+        return redirect('movies.show', id=id)

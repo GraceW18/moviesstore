@@ -40,6 +40,31 @@
             {% if user.is_authenticated and user == review.user %}
             <a class="btn btn-primary" href="{% url 'movies.edit_review' id=template_data.movie.id review_id=review.id %}">Edit</a>
             <a class="btn btn-danger" href="{% url 'movies.delete_review' id=template_data.movie.id review_id=review.id %}">Delete</a>
+              {% elif user.is_authenticated %}
+                <button type="button" class="btn btn-outline-warning" data-bs-toggle="collapse" data-bs-target="#reportForm_{{review.id }}">
+                  Report</button>
+                <div class="collapse mt-3" id="reportForm_{{ review.id }}">
+                  <div class="card card-body">
+                    <form method="POST" action="{% url 'movies.create_report' id=template_data.movie.id review_id=review.id %}">
+                      {% csrf_token %}
+                      <p>
+                        <label class="form-label">User to Report</label>
+                        <input type="text" class="form-control" value="{{ review.user.username }}" disabled>
+                      </p>
+                      <p>
+                        <label class="form-label">Review</label>
+                        <textarea class="form-control" rows="2" disabled> {{ review.comment }}</textarea>
+                      </p>
+                      <p>
+                        <label for="reason" class="form-label">Reason For Reporting</label>
+                        <textarea required class="form-control" name="reason" id="reason" placeholder="Explain why you are reporting this review..."></textarea>
+                      </p>
+                      <div class="text-center">
+                        <button type="submit" class="btn bg-dark text-white">Submit Report</button>
+                      </div>
+                    </form>
+                  </div>
+                </div>
             {% endif %}
           </li>
           {% endfor %}

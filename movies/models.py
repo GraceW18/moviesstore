@@ -21,8 +21,7 @@ class Review(models.Model):
 
 class Report(models.Model):
     id = models.AutoField(primary_key=True)
-    # take User as input or Review
-    review = models.ForeignKey(User, on_delete=models.CASCADE, related_name='reports')
+    review = models.ForeignKey(Review, on_delete=models.CASCADE, related_name='reports')
     reported_user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='reported_reviews')
     reported_by = models.ForeignKey(User, on_delete=models.CASCADE, related_name='submitted_reports')
     reason = models.CharField(max_length=255)
